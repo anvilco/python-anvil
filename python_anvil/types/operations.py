@@ -699,6 +699,13 @@ class ForgeSubmitArgs(GeneratedModel):
     ]
     submission_eid: Annotated[str | None, Field(alias="submissionEid")] = None
     timezone: str | None = None
+    version_number: Annotated[
+        int | None,
+        Field(
+            alias="versionNumber",
+            description="The version of the Workflow to start a new `WeldData` on. Leave it\nout to start on the published version, or pass `-1` to follow the\nlatest version, drafts included. Only for starting a new `WeldData`:\none in progress keeps the version it started on, so this cannot be\npassed with `weldDataEid`.",
+        ),
+    ] = None
     webhook_url: Annotated[str | None, Field(alias="webhookURL")] = None
     weld_data_eid: Annotated[str | None, Field(alias="weldDataEid")] = None
 
