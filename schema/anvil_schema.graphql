@@ -375,6 +375,19 @@ input EtchFile {
   pageSizes: [JSON!]
   textColor: String
   title: String
+
+  """
+  The version of the `castEid` template to use. If not provided, the
+  last ***published*** version is used, unless it has not been published
+  in which case the latest ***draft*** version is used.
+  
+  Providing `-1` is a special value that uses the
+  latest draft version.
+  
+  Any `versionNumber` requires `duplicateCasts` (the default): the
+  packet's copy of the template is made from that version.
+  """
+  versionNumber: Int
 }
 
 """
@@ -784,20 +797,6 @@ type Invoice {
   totalAmount: Float
 }
 
-type InvoiceBucketItem {
-  includedUnits: Int
-  unitType: String
-  usedUnits: Int
-}
-
-type InvoiceUnitItem {
-  baseUnits: Int
-  totalAmount: Float
-  unitAmount: Float
-  unitType: String
-  usedUnits: Int
-}
-
 """
 The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
 """
@@ -1205,6 +1204,15 @@ type Mutation {
     payload: JSON!
     submissionEid: String
     timezone: String
+
+    """
+    The version of the Workflow to start a new `WeldData` on. Leave it
+    out to start on the published version, or pass `-1` to follow the
+    latest version, drafts included. Only for starting a new `WeldData`:
+    one in progress keeps the version it started on, so this cannot be
+    passed with `weldDataEid`.
+    """
+    versionNumber: Int
     webhookURL: String
     weldDataEid: String
   ): Submission
@@ -1587,7 +1595,9 @@ type Organization {
     """Search based on the title of the Cast"""
     query: String = null
 
-    """Filter casts that have at least one tag with a name from this array"""
+    """
+    Filter casts that have at least one tag with a name from this array. Names match regardless of case.
+    """
     tagNames: [String] = null
   ): CastPage
   childOrganizations: [Organization]
@@ -1654,7 +1664,9 @@ type Organization {
   paymentMethods: [PaymentMethod]
   relatedOrganizations(actions: [String]): [Organization]
 
-  """Number of user slots remaining for this organization."""
+  """
+  Number of user slots remaining for this organization, or null when it has no user limit.
+  """
   remainingUsers: Int
   resolvedConfig: JSON
   signatureProviderType: String
@@ -2243,7 +2255,6 @@ type Tag {
 
   """The `eid` is the object identifier."""
   eid: String
-  id: Int!
 
   """
   The other tables this tag can be applied to, e.g. cast, weld_data, etch_packet, weld, etc.
@@ -2876,6 +2887,14 @@ type WeldPage {
   False when `rowCount` stopped at the requested `countLimit`, meaning there are at least that many rows. True whenever the count ran to completion.
   """
   rowCountIsExact: Boolean
+}
+
+type WeldTag {
+  createdAt: Date
+  id: Int!
+  tag: Tag
+  updatedAt: Date
+  weld: Weld
 }
 
 type WeldVersion {

@@ -232,28 +232,6 @@ class Invoice(GeneratedModel):
     total_amount: Annotated[Float | None, Field(alias="totalAmount")] = None
 
 
-class InvoiceBucketItem(GeneratedModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    included_units: Annotated[Int | None, Field(alias="includedUnits")] = None
-    unit_type: Annotated[String | None, Field(alias="unitType")] = None
-    used_units: Annotated[Int | None, Field(alias="usedUnits")] = None
-
-
-class InvoiceUnitItem(GeneratedModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    base_units: Annotated[Int | None, Field(alias="baseUnits")] = None
-    total_amount: Annotated[Float | None, Field(alias="totalAmount")] = None
-    unit_amount: Annotated[Float | None, Field(alias="unitAmount")] = None
-    unit_type: Annotated[String | None, Field(alias="unitType")] = None
-    used_units: Annotated[Int | None, Field(alias="usedUnits")] = None
-
-
 class MetricUsage(GeneratedModel):
     model_config = ConfigDict(
         extra="allow",
@@ -396,6 +374,13 @@ class EtchFile(GeneratedModel):
     page_sizes: Annotated[list[Any] | None, Field(alias="pageSizes")] = None
     text_color: Annotated[String | None, Field(alias="textColor")] = None
     title: String | None = None
+    version_number: Annotated[
+        Int | None,
+        Field(
+            alias="versionNumber",
+            description="The version of the `castEid` template to use. If not provided, the\nlast ***published*** version is used, unless it has not been published\nin which case the latest ***draft*** version is used.\n\nProviding `-1` is a special value that uses the\nlatest draft version.\n\nAny `versionNumber` requires `duplicateCasts` (the default): the\npacket's copy of the template is made from that version.",
+        ),
+    ] = None
 
 
 class GenerateExpressionDataInput(GeneratedModel):
@@ -1371,7 +1356,7 @@ class Organization(GeneratedModel):
         Int | None,
         Field(
             alias="remainingUsers",
-            description="Number of user slots remaining for this organization.",
+            description="Number of user slots remaining for this organization, or null when it has no user limit.",
         ),
     ] = None
     resolved_config: Annotated[Any, Field(alias="resolvedConfig")] = None
@@ -1817,7 +1802,6 @@ class Tag(GeneratedModel):
     eid: Annotated[
         String | None, Field(description="The `eid` is the object identifier.")
     ] = None
-    id: Int
     intended_for: Annotated[
         String | None,
         Field(
@@ -2589,6 +2573,18 @@ class WeldPage(GeneratedModel):
             description="False when `rowCount` stopped at the requested `countLimit`, meaning there are at least that many rows. True whenever the count ran to completion.",
         ),
     ] = None
+
+
+class WeldTag(GeneratedModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    created_at: Annotated[Date | None, Field(alias="createdAt")] = None
+    id: Int
+    tag: Tag | None = None
+    updated_at: Annotated[Date | None, Field(alias="updatedAt")] = None
+    weld: Weld | None = None
 
 
 class WeldVersion(GeneratedModel):
