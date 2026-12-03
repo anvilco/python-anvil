@@ -83,11 +83,11 @@ def main():
     created = anvil.create_etch_packet(payload=packet)["createEtchPacket"]
     print("Created packet", created["eid"])
 
-    # 2. Get the URL for the signer. Show it in an iframe or redirect to
-    # it. The URL is short-lived: generate it when the signer is ready to
-    # sign, with the id of the signer in your own system.
+    # 2. Get the URL for the signer. Show it in an iframe or redirect to it.
+    # The URL is short-lived: generate it when the signer is ready to sign.
     sign_url = anvil.generate_etch_signing_url(
         signer_eid=created["documentGroup"]["signers"][0]["eid"],
+        # Your own ID for the user who is signing
         client_user_id="user-123",
     )
     print("Send the signer to:", sign_url)
