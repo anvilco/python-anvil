@@ -7,9 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Add `examples/sign_embedded.py` and `examples/sign_upload.py`, named for the concepts the SDK documentation pages source, so the embedded signing and multipart upload examples on those pages come from this client rather than from code hand-written on the marketing site.
-- Remove `examples/create_etch_upload_file_multipart.py`, which `examples/sign_upload.py` replaces. `examples/create_etch_upload_file.py` still shows the base64 upload and the full set of optional packet settings.
-
 ## [v6.2.0] - 2026-11-12
 
 - Sync the generated API types in `python_anvil.types` with the production API.
