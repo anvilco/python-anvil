@@ -1059,6 +1059,7 @@ class UpdateOrganizationArgs(GeneratedModel):
     etch_complete_email_recipients: Annotated[
         Any | None, Field(alias="etchCompleteEmailRecipients")
     ] = None
+    invoice_address: Annotated[Any | None, Field(alias="invoiceAddress")] = None
     logo: Any | None = None
     name: str | None = None
     organization_eid: Annotated[str | None, Field(alias="organizationEid")] = None
