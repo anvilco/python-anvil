@@ -65,52 +65,23 @@ class DownloadObjectType(
     root: Literal["cast", "document_group", "document_template", "esign_documents"]
 
 
-class Amount(GeneratedModel):
+class Address(GeneratedModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
-    amount: Annotated[Float, Field(description="Monetary amount value")]
-    currency: Annotated[String, Field(description="Currency code (e.g., USD)")]
-
-
-class BillingPeriod(GeneratedModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    end: Annotated[
-        String,
-        Field(
-            description="End date (exclusive) of the billing period in ISO 8601 format; from Metronome this is ending_before (the first instant outside the billing period)"
-        ),
-    ]
-    start: Annotated[
-        String,
-        Field(
-            description="Start date (inclusive) of the billing period in ISO 8601 format"
-        ),
-    ]
-
-
-class BillingSubscription(GeneratedModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    attributes: Annotated[
-        Any, Field(description="Arbitrary subscription attributes")
+    city: String | None = None
+    country: Annotated[
+        String | None, Field(description="Lowercase ISO 3166-1 alpha-2")
     ] = None
-    billing_interval: Annotated[
-        String | None,
-        Field(alias="billingInterval", description="monthly | annual | null"),
+    state: Annotated[
+        String | None, Field(description="Only shown for the countries that have one")
     ] = None
-    id: Annotated[ID, Field(description="Subscription identifier")]
-    name: Annotated[String, Field(description="Subscription name")]
-    price: Annotated[
-        Amount | None, Field(description="Amount for the subscription")
+    street1: Annotated[String | None, Field(description="Street address")] = None
+    street2: Annotated[String | None, Field(description="Suite, floor or unit")] = None
+    zip: Annotated[
+        String | None, Field(description="Only shown for the countries that have one")
     ] = None
-    status: Annotated[String, Field(description="active | available | expired")]
 
 
 class CastRedirectMapping(GeneratedModel):
@@ -219,7 +190,31 @@ class Integration(GeneratedModel):
     ] = None
 
 
-class Invoice(GeneratedModel):
+class ObjectRelationship(GeneratedModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    id: Int
+    related_object_eid: Annotated[String, Field(alias="relatedObjectEid")]
+    related_object_type: Annotated[String | None, Field(alias="relatedObjectType")] = (
+        None
+    )
+    relation: String | None = None
+    source_object_eid: Annotated[String, Field(alias="sourceObjectEid")]
+    source_object_type: Annotated[String | None, Field(alias="sourceObjectType")] = None
+
+
+class OrganizationBillingAmount(GeneratedModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    amount: Annotated[Float, Field(description="Monetary amount value")]
+    currency: Annotated[String, Field(description="Currency code (e.g., USD)")]
+
+
+class OrganizationBillingInvoice(GeneratedModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -232,7 +227,7 @@ class Invoice(GeneratedModel):
     total_amount: Annotated[Float | None, Field(alias="totalAmount")] = None
 
 
-class MetricUsage(GeneratedModel):
+class OrganizationBillingMetricUsage(GeneratedModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -245,7 +240,8 @@ class MetricUsage(GeneratedModel):
         ),
     ]
     cost: Annotated[
-        Amount, Field(description="Cost for billable usage (billableUsage * unitPrice)")
+        OrganizationBillingAmount,
+        Field(description="Cost for billable usage (billableUsage * unitPrice)"),
     ]
     credits_initial: Annotated[
         Int | None,
@@ -283,23 +279,49 @@ class MetricUsage(GeneratedModel):
         String, Field(description="Unit label (e.g., calls, submissions, packets)")
     ]
     unit_price: Annotated[
-        Amount, Field(alias="unitPrice", description="Price per unit")
+        OrganizationBillingAmount,
+        Field(alias="unitPrice", description="Price per unit"),
     ]
 
 
-class ObjectRelationship(GeneratedModel):
+class OrganizationBillingPeriod(GeneratedModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
-    id: Int
-    related_object_eid: Annotated[String, Field(alias="relatedObjectEid")]
-    related_object_type: Annotated[String | None, Field(alias="relatedObjectType")] = (
-        None
+    end: Annotated[
+        String,
+        Field(
+            description="End date (exclusive) of the billing period in ISO 8601 format; from Metronome this is ending_before (the first instant outside the billing period)"
+        ),
+    ]
+    start: Annotated[
+        String,
+        Field(
+            description="Start date (inclusive) of the billing period in ISO 8601 format"
+        ),
+    ]
+
+
+class OrganizationBillingSubscription(GeneratedModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
     )
-    relation: String | None = None
-    source_object_eid: Annotated[String, Field(alias="sourceObjectEid")]
-    source_object_type: Annotated[String | None, Field(alias="sourceObjectType")] = None
+    attributes: Annotated[
+        Any, Field(description="Arbitrary subscription attributes")
+    ] = None
+    billing_interval: Annotated[
+        String | None,
+        Field(alias="billingInterval", description="monthly | annual | null"),
+    ] = None
+    id: Annotated[ID, Field(description="Subscription identifier")]
+    name: Annotated[String, Field(description="Subscription name")]
+    price: Annotated[
+        OrganizationBillingAmount | None,
+        Field(description="Amount for the subscription"),
+    ] = None
+    status: Annotated[String, Field(description="active | available | expired")]
 
 
 class PaymentMethod(GeneratedModel):

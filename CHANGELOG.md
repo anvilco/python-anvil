@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Sync the generated API types in `python_anvil.types` with the production API.
+
 ## [v6.3.0] - 2026-12-14
 
 - Sync the generated API types in `python_anvil.types` with the production API.

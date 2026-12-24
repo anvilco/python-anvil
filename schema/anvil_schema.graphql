@@ -1,39 +1,20 @@
-type Amount {
-  """Monetary amount value"""
-  amount: Float!
+type Address {
+  city: String
 
-  """Currency code (e.g., USD)"""
-  currency: String!
-}
+  """Lowercase ISO 3166-1 alpha-2"""
+  country: String
 
-type BillingPeriod {
-  """
-  End date (exclusive) of the billing period in ISO 8601 format; from Metronome this is ending_before (the first instant outside the billing period)
-  """
-  end: String!
+  """Only shown for the countries that have one"""
+  state: String
 
-  """Start date (inclusive) of the billing period in ISO 8601 format"""
-  start: String!
-}
+  """Street address"""
+  street1: String
 
-type BillingSubscription {
-  """Arbitrary subscription attributes"""
-  attributes: JSON
+  """Suite, floor or unit"""
+  street2: String
 
-  """monthly | annual | null"""
-  billingInterval: String
-
-  """Subscription identifier"""
-  id: ID!
-
-  """Subscription name"""
-  name: String!
-
-  """Amount for the subscription"""
-  price: Amount
-
-  """active | available | expired"""
-  status: String!
+  """Only shown for the countries that have one"""
+  zip: String
 }
 
 """
@@ -788,53 +769,10 @@ type Integration {
   objectTypes: JSON
 }
 
-type Invoice {
-  endDate: Date
-  id: String
-  invoiceUrl: String
-  startDate: Date
-  status: String
-  totalAmount: Float
-}
-
 """
 The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
 """
 scalar JSON
-
-type MetricUsage {
-  """Usage that will be billed (usage not covered by credits or prepaid)"""
-  billableUsage: Int!
-
-  """Cost for billable usage (billableUsage * unitPrice)"""
-  cost: Amount!
-
-  """Initial number of free credits granted for this metric"""
-  creditsInitial: Int
-
-  """Number of free credits remaining for this metric (null if no credits)"""
-  creditsRemaining: Int
-
-  """Metric key (e.g., pdfApiCalls, workflowSubmissions)"""
-  key: ID!
-
-  """Display label for the metric"""
-  label: String!
-
-  """Initial number of prepaid units from bulk purchases"""
-  prepaidInitial: Int
-
-  """
-  Number of prepaid units remaining from bulk purchases (null if no prepaid)
-  """
-  prepaidRemaining: Int
-
-  """Unit label (e.g., calls, submissions, packets)"""
-  unit: String!
-
-  """Price per unit"""
-  unitPrice: Amount!
-}
 
 type Mutation {
   """
@@ -1447,7 +1385,7 @@ type Mutation {
     """
     versionNumber: Int
   ): Forge
-  updateOrganization(billingEmail: String, config: JSON, defaultSourceId: String, etchCompleteEmailRecipients: JSON, logo: Upload, name: String, organizationEid: String, organizationSlug: String, signatureProvider: String, signerCompleteEmailRecipients: JSON, signerOptions: JSON, signerViewEmailRecipients: JSON, slug: String, stylesheetURL: String, supportEmail: String, weldCompleteEmailEnableForTest: Boolean, weldCompleteEmailRecipients: JSON): Organization
+  updateOrganization(billingEmail: String, config: JSON, defaultSourceId: String, etchCompleteEmailRecipients: JSON, invoiceAddress: JSON, logo: Upload, name: String, organizationEid: String, organizationSlug: String, signatureProvider: String, signerCompleteEmailRecipients: JSON, signerOptions: JSON, signerViewEmailRecipients: JSON, slug: String, stylesheetURL: String, supportEmail: String, weldCompleteEmailEnableForTest: Boolean, weldCompleteEmailRecipients: JSON): Organization
   updateOrganizationUser(externalId: String, organizationEid: String!, role: String!, userEid: String!): Organization
 
   """
@@ -1751,6 +1689,87 @@ type Organization {
     """Filter based on the visibility of the Weld"""
     visibility: String
   ): WeldPage
+}
+
+type OrganizationBillingAmount {
+  """Monetary amount value"""
+  amount: Float!
+
+  """Currency code (e.g., USD)"""
+  currency: String!
+}
+
+type OrganizationBillingInvoice {
+  endDate: Date
+  id: String
+  invoiceUrl: String
+  startDate: Date
+  status: String
+  totalAmount: Float
+}
+
+type OrganizationBillingMetricUsage {
+  """Usage that will be billed (usage not covered by credits or prepaid)"""
+  billableUsage: Int!
+
+  """Cost for billable usage (billableUsage * unitPrice)"""
+  cost: OrganizationBillingAmount!
+
+  """Initial number of free credits granted for this metric"""
+  creditsInitial: Int
+
+  """Number of free credits remaining for this metric (null if no credits)"""
+  creditsRemaining: Int
+
+  """Metric key (e.g., pdfApiCalls, workflowSubmissions)"""
+  key: ID!
+
+  """Display label for the metric"""
+  label: String!
+
+  """Initial number of prepaid units from bulk purchases"""
+  prepaidInitial: Int
+
+  """
+  Number of prepaid units remaining from bulk purchases (null if no prepaid)
+  """
+  prepaidRemaining: Int
+
+  """Unit label (e.g., calls, submissions, packets)"""
+  unit: String!
+
+  """Price per unit"""
+  unitPrice: OrganizationBillingAmount!
+}
+
+type OrganizationBillingPeriod {
+  """
+  End date (exclusive) of the billing period in ISO 8601 format; from Metronome this is ending_before (the first instant outside the billing period)
+  """
+  end: String!
+
+  """Start date (inclusive) of the billing period in ISO 8601 format"""
+  start: String!
+}
+
+type OrganizationBillingSubscription {
+  """Arbitrary subscription attributes"""
+  attributes: JSON
+
+  """monthly | annual | null"""
+  billingInterval: String
+
+  """Subscription identifier"""
+  id: ID!
+
+  """Subscription name"""
+  name: String!
+
+  """Amount for the subscription"""
+  price: OrganizationBillingAmount
+
+  """active | available | expired"""
+  status: String!
 }
 
 type OrganizationPage {
